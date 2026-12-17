@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Snake River Snack plan</title>
+<meta name="claude:search" content="A phone-friendly class activity where teams choose how many cases of two trail mixes to make next week without breaking roaster and packaging limits. Shows resource use as bars, profit, a feasible-region map with corner points, a reveal of the best plan, and what-if controls. A two-variable product-mix linear programming exercise.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111416);--ink:light-dark(#15181b,#eef0f2);--soft:light-dark(#5a636b,#a6afb7);--line:light-dark(#dde2e6,#2a3136);--panel:light-dark(#f3f5f7,#1a1f23);--brand:#e4572e;--brandInk:#ffffff;--blue:light-dark(#1d3557,#8fb3e0);--ok:light-dark(#1f7a4d,#5cc792);--bad:light-dark(#c1121f,#ff6b6b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Archivo,Inter,sans-serif;line-height:1.05;margin:0}
+h2{font-size:clamp(24px,4vw,32px);font-weight:800}
+.band{padding-block:clamp(24px,4vw,48px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1100px;margin:0 auto}
+button{font:600 16px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--ink);background:transparent;color:var(--ink);cursor:pointer}
+button.main{background:var(--brand);border-color:var(--brand);color:var(--brandInk)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input{font:600 18px Inter,sans-serif;min-height:44px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);text-align:center;width:100%}
+.note{font-size:13px;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--brand);color:var(--brandInk)}
+header h1{font-size:clamp(32px,6vw,52px);font-weight:800;max-width:16ch}
+header p{max-width:62ch;margin:14px 0 0;font-size:17px}
+header .note{color:#fff;opacity:.85;margin-top:10px}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Plan next week at Snake River Snack Co.</h1>
+  <p>Maria runs production at Snake River Snack Co. Every case of Summit Mix and Trail Mix goes through the roaster and the packaging line, and both have only so many hours next week. The company can sell every case it makes. Your team's job: find the plan that earns the most profit without breaking either limit.</p>
+  <p class="note">Fictional company and numbers, made for class.</p>
+</div></header>
+
+<style>
+.plan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:clamp(20px,4vw,48px);align-items:start}
+@media(max-width:760px){.plan{grid-template-columns:minmax(0,1fr)}}
+.prods{display:grid;gap:14px}
+.prod{background:var(--panel);border-radius:14px;padding:16px}
+.prod h3{margin:0;font:800 22px Archivo,sans-serif}
+.prod .per{color:var(--soft);font-size:15px;margin:2px 0 12px}
+.step{display:grid;grid-template-columns:56px minmax(0,1fr) 56px;gap:8px}
+.step button{padding:0;font-size:24px;border-color:var(--line)}
+.result{margin-top:4px}
+.profit{font:800 clamp(44px,8vw,64px)/1 Archivo,sans-serif;margin:6px 0}
+.status{font-weight:600;min-height:1.5em}
+.status.good{color:var(--ok)}.status.bad{color:var(--bad)}
+.bars{display:grid;gap:14px;margin-top:20px}
+.bar .lab{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:15px}
+.bar .lab b{font-weight:600}
+.track{height:16px;border-radius:8px;background:var(--panel);overflow:hidden;margin-top:4px;border:1px solid var(--line)}
+.fill{height:100%;background:var(--blue);border-radius:8px}
+.fill.over{background:var(--bad)}
+.bestline{margin-top:22px;padding-top:14px;border-top:1px solid var(--line);display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+</style>
+<section class="band"><div class="wrap plan">
+  <div>
+    <h2>Your plan</h2>
+    <p class="note">Cases to make next week. Type a number or use the buttons.</p>
+    <div class="prods" id="prods"></div>
+  </div>
+  <div class="result">
+    <div class="note">Weekly profit</div>
+    <div class="profit" id="profit"></div>
+    <div class="status" id="status"></div>
+    <div class="bars" id="bars"></div>
+    <div class="bestline">
+      <div><div class="note">Your team's best plan so far</div><div id="best">None yet</div></div>
+      <button id="clearBest">Clear</button>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.map{background:var(--panel)}
+.maphead{display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+#chart{width:100%;display:block}
+#chart text{font:13px Inter,sans-serif;fill:var(--soft)}
+#mapBody[hidden]{display:none}
+</style>
+<section class="band map"><div class="wrap">
+  <div class="maphead">
+    <div><h2>The map of every plan</h2><p class="note" style="margin:6px 0 0">Every point in the shaded area fits both limits.</p></div>
+    <button id="toggleMap">Show the map</button>
+  </div>
+  <div id="mapBody" hidden><svg id="chart" role="img" aria-label="Feasible region for the production plan"></svg></div>
+</div></section>
+
+<style>
+.reveal .out[hidden]{display:none}
+.answer{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:16px;margin:18px 0}
+.answer div{border-top:3px solid var(--brand);padding-top:8px}
+.answer b{display:block;font:800 30px Archivo,sans-serif}
+.cornerRow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) 5.5em;gap:10px;align-items:center;font-size:15px;margin:6px 0}
+.cornerRow .track{margin:0}
+.cornerRow .fill{background:var(--soft)}
+.cornerRow.top .fill{background:var(--brand)}
+.cornerRow span:last-child{text-align:end;font-weight:600}
+</style>
+<section class="band reveal"><div class="wrap">
+  <div class="maphead">
+    <div><h2>The best plan</h2><p class="note" style="margin:6px 0 0">Wait until your instructor says go.</p></div>
+    <button class="main" id="revealBtn">Reveal the best plan</button>
+  </div>
+  <div class="out" id="out" hidden>
+    <div class="answer" id="answer"></div>
+    <p id="gap"></p>
+    <h3 style="font:800 20px Archivo,sans-serif;margin:24px 0 6px">Profit at every corner of the map</h3>
+    <p class="note" style="margin:0 0 10px">The best plan is always at a corner. Here is what each corner earns.</p>
+    <div id="cornerBars"></div>
+  </div>
+</div></section>
+
+<style>
+.whatif{background:var(--panel)}
+.wgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:14px;margin-top:14px}
+.wgrid label{display:block;font-size:15px;font-weight:500;margin-bottom:4px}
+.wgrid input{text-align:start;padding:0 12px}
+</style>
+<section class="band whatif"><div class="wrap">
+  <div class="maphead">
+    <div><h2>What if?</h2><p class="note" style="margin:6px 0 0">Change a profit or a limit and watch the best plan move.</p></div>
+    <button id="resetData">Back to the original numbers</button>
+  </div>
+  <div class="wgrid" id="whatif"></div>
+</div></section>
+
+<footer class="band"><div class="wrap note">SCM 478 · Day 1 · The page reads its numbers from data.js and its logic from model.js.</div></footer>
+
+<script src="data.js"></script>
+<script src="model.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
